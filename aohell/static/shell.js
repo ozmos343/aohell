@@ -9,7 +9,7 @@
     fork: null, era: "1999", history: [], hIndex: -1,
     connectedAt: null, timer: null, bps: null,
     muted: localStorage.getItem("aohell-muted") === "1",
-    audio: null, hiss: null, hissGain: null, loading: false
+    audio: null, master: null, hiss: null, hissGain: null, loading: false
   };
   $("mute").textContent = state.muted ? "sound: off" : "sound: on";
 
@@ -34,11 +34,24 @@
   addEventListener("resize", renderConnstate);
 
   // -- modem synth -----------------------------------------------------
+  // levels are tuned for a phone speaker at moderate volume (oz's
+  // iphone, dec 13: the original 0.03-0.05 tone gains were inaudible).
+  // everything runs through one master gain + limiter so mute is a
+  // single ramp and stacked tones can't clip or hurt.
+  var MASTER_GAIN = 0.9;
   function audio() {
     if (!state.audio) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       state.audio = new AC();
+      state.master = state.audio.createGain();
+      state.master.gain.value = state.muted ? 0 : MASTER_GAIN;
+      var limiter = state.audio.createDynamicsCompressor();
+      limiter.threshold.value = -12; limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003; limiter.release.value = 0.25;
+      state.master.connect(limiter);
+      limiter.connect(state.audio.destination);
       var len = state.audio.sampleRate * 2;
       var buffer = state.audio.createBuffer(1, len, state.audio.sampleRate);
       var data = buffer.getChannelData(0);
@@ -50,41 +63,58 @@
       state.hissGain = state.audio.createGain();
       state.hissGain.gain.value = 0;
       src.connect(filter); filter.connect(state.hissGain);
-      state.hissGain.connect(state.audio.destination);
+      state.hissGain.connect(state.master);
       src.start();
     }
-    if (state.audio.state === "suspended") state.audio.resume();
+    // ios parks the context in "suspended" before the first gesture
+    // and "interrupted" after calls/backgrounding; resume from any
+    // non-running state, not just suspended.
+    if (state.audio.state !== "running") {
+      var p = state.audio.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
     return state.audio;
   }
+  // unlock on the first touch/click/key anywhere, and re-resume when
+  // the tab comes back — by submit time the context is already
+  // running, so the handshake isn't scheduled against a frozen clock.
+  ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) {
+    addEventListener(ev, function () { audio(); }, { passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.audio) audio();
+  });
   function tone(freq, at, dur, gain) {
     var ctx = audio(); if (!ctx || state.muted) return;
     var osc = ctx.createOscillator(), g = ctx.createGain();
     osc.frequency.value = freq; osc.type = "sine";
-    g.gain.setValueAtTime(gain || 0.04, ctx.currentTime + at);
+    g.gain.setValueAtTime(gain || 0.12, ctx.currentTime + at);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + dur);
-    osc.connect(g); g.connect(ctx.destination);
+    osc.connect(g); g.connect(state.master);
     osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + dur + 0.05);
   }
   function handshake() {
     if (state.muted) return;
-    tone(350, 0, 0.5, 0.03); tone(440, 0, 0.5, 0.03);      // dial tone
+    tone(350, 0, 0.5, 0.10); tone(440, 0, 0.5, 0.10);      // dial tone
     [941, 1209, 1336, 1477].forEach(function (f, i) {        // dtmf-ish
-      tone(f, 0.55 + i * 0.16, 0.12, 0.05);
+      tone(f, 0.55 + i * 0.16, 0.12, 0.16);
     });
-    tone(2100, 1.3, 0.6, 0.05);                              // answer tone
-    tone(2250, 1.95, 0.35, 0.04); tone(1200, 2.3, 0.5, 0.035);
-    setHiss(0.05, 1.4); setTimeout(function () { setHiss(0.012, 0.8); }, 1500);
+    tone(2100, 1.3, 0.6, 0.13);                              // answer tone
+    tone(2250, 1.95, 0.35, 0.12); tone(1200, 2.3, 0.5, 0.12);
+    setHiss(0.16, 1.4); setTimeout(function () { setHiss(0.04, 0.8); }, 1500);
   }
   function setHiss(level, ramp) {
-    if (!state.hissGain || state.muted) return;
+    // no muted guard here: mute lives on the master gain, and the
+    // old guard made setHiss(0) a no-op right after muting.
+    if (!state.hissGain) return;
     var t = state.audio.currentTime;
     state.hissGain.gain.cancelScheduledValues(t);
     state.hissGain.gain.linearRampToValueAtTime(level, t + (ramp || 0.3));
   }
   function renegotiate() {  // era leak: connection re-syncs to another year
     if (state.muted) return;
-    tone(2100, 0, 0.3, 0.045); tone(1200, 0.32, 0.4, 0.04);
-    setHiss(0.04, 0.2); setTimeout(function () { setHiss(0.012, 0.6); }, 700);
+    tone(2100, 0, 0.3, 0.13); tone(1200, 0.32, 0.4, 0.12);
+    setHiss(0.13, 0.2); setTimeout(function () { setHiss(0.04, 0.6); }, 700);
   }
 
   // -- navigation ------------------------------------------------------
@@ -93,7 +123,7 @@
     page.hidden = false;
     state.loading = true;
     say("requesting " + url.replace(/^\/f\/[^/]+\/[^/]+/, "") + " ...");
-    setHiss(0.02, 0.4);
+    setHiss(0.055, 0.4);
     page.src = url;
     address.textContent = "aohell://" + url.replace(/^\/f\//, "");
     if (push !== false) {
@@ -194,6 +224,13 @@
     state.muted = !state.muted;
     localStorage.setItem("aohell-muted", state.muted ? "1" : "0");
     $("mute").textContent = state.muted ? "sound: off" : "sound: on";
+    if (!state.muted) audio();  // unmute is a gesture: unlock too
+    if (state.master) {
+      var t = state.audio.currentTime;
+      state.master.gain.cancelScheduledValues(t);
+      state.master.gain.linearRampToValueAtTime(
+        state.muted ? 0 : MASTER_GAIN, t + 0.1);
+    }
     if (state.muted) setHiss(0, 0.1);
   });
 
@@ -221,7 +258,7 @@
       }
     } else if (d.kind === "navigating") {
       say("requesting " + d.href + " ...");
-      setHiss(0.02, 0.4);
+      setHiss(0.055, 0.4);
     }
   });
 
