@@ -4,3 +4,5 @@ data/
 .env
 .deploy-token
 .vercel/
+.vercel
+.env*
