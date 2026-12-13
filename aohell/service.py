@@ -10,6 +10,7 @@ ten simultaneous asks for one artifact make one llm call.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import os
 import random
@@ -464,7 +465,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._stream_out(body, content_type, gen_era,
                                     "leak" if leak_from else "miss", baud)
 
-        # streaming types: first byte before generation completes
+        # streaming types: first byte before generation completes.
+        # peek the first non-empty chunk before committing to a 200,
+        # so an empty hallucination never canonizes.
+        chunk_iter = model.stream(
+            system, user, generate.MAX_TOKENS.get(content_type, 1200))
+        first_chunks: list[str] = []
+        for chunk in chunk_iter:
+            first_chunks.append(chunk)
+            if chunk.strip():
+                break
+        if not "".join(first_chunks).strip():
+            raise generate.GenerationError("model returned empty output")
+
         headers = self._artifact_headers(
             gen_era, "leak" if leak_from else "miss")
         if leak_from:
@@ -485,9 +498,7 @@ class Handler(BaseHTTPRequestHandler):
         sent = 0
         started = time.time()
         try:
-            for chunk in model.stream(
-                    system, user,
-                    generate.MAX_TOKENS.get(content_type, 1200)):
+            for chunk in itertools.chain(first_chunks, chunk_iter):
                 collected.append(chunk)
                 out = seedmod.sanitize_generated(linker.feed(chunk))
                 if not bridge_done:

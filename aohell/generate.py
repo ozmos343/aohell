@@ -130,21 +130,32 @@ class GroqModel:
 
     def stream(self, system: str, user: str,
                max_tokens: int) -> Iterator[str]:
+        import time as _time
+        import urllib.error
         body = json.dumps({
             "model": self.model, "stream": True,
             "max_tokens": max_tokens, "temperature": 0.9,
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
         }).encode()
-        req = urllib.request.Request(
-            "https://api.groq.com/openai/v1/chat/completions", data=body,
-            headers={"Authorization": f"Bearer {self.api_key}",
-                     "Content-Type": "application/json",
-                     "User-Agent": "Mozilla/5.0 (aohell)"})
-        try:
-            resp = urllib.request.urlopen(req, timeout=90)
-        except Exception as e:
-            raise GenerationError(f"model unreachable: {type(e).__name__}")
+        resp = None
+        for attempt in range(3):
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions", data=body,
+                headers={"Authorization": f"Bearer {self.api_key}",
+                         "Content-Type": "application/json",
+                         "User-Agent": "Mozilla/5.0 (aohell)"})
+            try:
+                resp = urllib.request.urlopen(req, timeout=90)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 500, 502, 503) and attempt < 2:
+                    _time.sleep(2 * (attempt + 1) ** 2)
+                    continue
+                raise GenerationError(f"model http {e.code}")
+            except Exception as e:
+                raise GenerationError(
+                    f"model unreachable: {type(e).__name__}")
         with resp:
             for raw in resp:
                 if not raw.startswith(b"data:"):
