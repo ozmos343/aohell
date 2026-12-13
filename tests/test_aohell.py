@@ -268,6 +268,14 @@ class TestService(ServerCase):
         self.assertIn('id="envbadge"', body.decode())
         _, _, js = self.req("/_aohell/shell.js")
         self.assertIn("aohell-env-mode", js.decode())
+        # oz dec 13 2026: badge fixed bottom-right, out of flow
+        _, _, css = self.req("/_aohell/shell.css")
+        css = css.decode()
+        badge = css[css.find("#envbadge"):]
+        badge = badge[:badge.find("}")]
+        self.assertIn("position: fixed", badge)
+        self.assertIn("right: max(10px, env(safe-area-inset-right))", badge)
+        self.assertIn("bottom: max(10px, env(safe-area-inset-bottom))", badge)
 
     def test_keyword_fork_and_canon_revisit_identical(self):
         fork = self.connect_keyword()
