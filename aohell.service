@@ -11,7 +11,7 @@ Environment=AOHELL_ENV=prod
 Environment=AOHELL_PORT=8078
 Environment=AOHELL_DB=/srv/projects/aohell/data/aohell.db
 Environment=AOHELL_TOKEN_FILE=/srv/projects/aohell/.deploy-token
-ExecStart=/usr/bin/python3 -m aohell.service
+ExecStart=/usr/bin/python3 -m aohell.run
 Restart=on-failure
 RestartSec=3
 MemoryMax=160M
