@@ -183,7 +183,10 @@ class Handler(BaseHTTPRequestHandler):
             "Access-Control-Allow-Origin": "*",
             "Cache-Control": "no-store",
         }
-        if self.app.env_name != "prod":
+        # canonical serving preview (middleware sets x-canonical-preview)
+        # must not carry noindex; direct preview-host visits keep it
+        if (self.app.env_name != "prod"
+                and self.headers.get("x-canonical-preview") != "1"):
             headers["X-Robots-Tag"] = "noindex"
         return headers
 

@@ -63,6 +63,11 @@ body.era-2003 #target, body.era-2003 #addressbar { border: 1px solid #5a6b84; }
 body.era-2003 #welcome { background: #f2f5fa; border: 1px solid #5a6b84;
                          border-radius: 6px; margin-top: 24px; }
 
+/* preview badge, shown by shell.js when aohell-env-mode=preview */
+#envbadge { background: #ff2e88; color: #fff; font-size: 11px;
+  padding: 2px 8px; border-radius: 8px; text-transform: lowercase;
+  letter-spacing: 1px; }
+
 @media (max-width: 560px) {
   #logo { font-size: 22px; }
   #tagline { display: none; }

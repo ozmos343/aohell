@@ -4,16 +4,22 @@
 // docs/toggle.md).
 //
 // prod mode: rewrite to the production service origin on cloudzy.
-// preview mode: detour to the ssr router, which fetches the preview
-// origin, injects the badge, strips noindex, fails open to prod.
+// preview mode: rewrite directly to the preview service origin.
+// NOT via the ssr router: that detour is GET/HEAD-only, buffers the
+// whole body, and times out at 4s, which kills POST /_aohell/connect
+// ("no carrier") and streamed generation for a service-shaped
+// project. direct origin rewrite preserves method, body, streaming.
+// badge: shell reads the aohell-env-mode cookie set here and shows
+// its own preview badge. noindex: x-canonical-preview tells the
+// preview service this is canonical traffic, skip X-Robots-Tag.
 // visitor override: ?env=preview|prod|clear, cookie casu-env-aohell,
 // precedence query > cookie > switch. fail-open: any error -> prod.
 
 const SLUG = "aohell";
 const MODE_URL =
   "https://api.casuconsulto.click/budget/switch/" + SLUG + "/mode";
-const ROUTER = "https://api.casuconsulto.click/ssr/" + SLUG;
 const PROD_ORIGIN = "https://aohell-prod.preview.casuconsulto.click";
+const PREVIEW_ORIGIN = "https://aohell.preview.casuconsulto.click";
 
 export default async function middleware(request) {
   const url = new URL(request.url);
@@ -53,13 +59,20 @@ export default async function middleware(request) {
   if (mode !== "preview") mode = "prod";
 
   const target =
-    (mode === "preview" ? ROUTER : PROD_ORIGIN) + url.pathname + url.search;
-  const headers = {
+    (mode === "preview" ? PREVIEW_ORIGIN : PROD_ORIGIN) +
+    url.pathname + url.search;
+  const headers = new Headers({
     "x-middleware-rewrite": target,
     "x-served-from": mode,
     "x-env-source": source,
-  };
-  if (setCookie) headers["set-cookie"] = setCookie;
+  });
+  if (mode === "preview") {
+    headers.set("x-middleware-request-x-canonical-preview", "1");
+  }
+  if (setCookie) headers.append("set-cookie", setCookie);
+  headers.append(
+    "set-cookie",
+    "aohell-env-mode=" + mode + "; Path=/; SameSite=Lax");
   return new Response(null, { headers });
 }
 

@@ -12,6 +12,14 @@
   };
   $("mute").textContent = state.muted ? "sound: off" : "sound: on";
 
+  // preview badge: middleware sets aohell-env-mode on canonical
+  // responses; the shell shows the badge itself in preview mode.
+  var envMode = (document.cookie || "").split(";")
+    .map(function (part) { return part.trim(); })
+    .filter(function (part) { return part.indexOf("aohell-env-mode=") === 0; })
+    .map(function (part) { return part.slice("aohell-env-mode=".length); })[0];
+  if (envMode === "preview") $("envbadge").hidden = false;
+
   function say(text) { status.textContent = text; }
 
   // -- modem synth -----------------------------------------------------
