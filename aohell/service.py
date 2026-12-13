@@ -509,6 +509,21 @@ class Handler(BaseHTTPRequestHandler):
         bridge_done = content_type != "text/html"
         sent = 0
         started = time.time()
+        stream_error = None
+        client_gone = False
+
+        def emit(out: str):
+            nonlocal sent, client_gone
+            if not out or client_gone:
+                return
+            try:
+                sent += self._write_chunk(out.encode(), baud,
+                                          sent, started)
+            except (BrokenPipeError, ConnectionResetError):
+                # client left mid-serve: keep draining the model
+                # stream so a complete generation can still canonize
+                client_gone = True
+
         try:
             for chunk in itertools.chain(first_chunks, chunk_iter):
                 collected.append(chunk)
@@ -522,20 +537,67 @@ class Handler(BaseHTTPRequestHandler):
                         bridge_done = True
                     else:
                         continue
-                if out:
-                    sent += self._write_chunk(out.encode(), baud,
-                                              sent, started)
-            tail = seedmod.sanitize_generated(linker.flush())
-            if not bridge_done:
-                tail = inject_bridge(head_buffer + tail)
-            if tail:
-                self._write_chunk(tail.encode(), baud, sent, started)
-            self.wfile.write(b"0\r\n\r\n")
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+                emit(out)
+        except generate.GenerationError as e:
+            # mid-stream cut (429/503, dropped connection, length
+            # truncation): what streamed is served, never canonized
+            stream_error = str(e)
+        tail = seedmod.sanitize_generated(linker.flush())
+        if not bridge_done:
+            tail = inject_bridge(head_buffer + tail)
+        emit(tail)
+
         text = "".join(collected)
         if content_type == "text/html":
             text = seedmod.sanitize_generated(text)
+        reason = stream_error or generate.incomplete_reason(
+            content_type, text)
+        if reason:
+            # completion integrity: retry generation once, buffered,
+            # and canonize only a complete retry. the leader already
+            # saw the partial stream (repair-closed below so it
+            # renders); followers and revisits get the complete
+            # canon. if the retry also fails, nothing canonizes and
+            # the next visit regenerates from scratch.
+            print(f"aohell incomplete generation {path}: {reason}; "
+                  "retrying once", flush=True)
+            if "length" not in reason:
+                time.sleep(3)  # rate-limit manners before redialing
+            retry_user = user + (
+                "\n\nyour previous attempt was cut off before it "
+                f"finished ({reason}). generate the complete resource "
+                "again, slightly more concise, and make sure it ends "
+                "with its proper closing structure.")
+            try:
+                retry_text = "".join(model.stream(
+                    system, retry_user,
+                    int(generate.MAX_TOKENS.get(content_type, 1200)
+                        * 1.5)))
+                if content_type == "text/html":
+                    retry_text = seedmod.sanitize_generated(retry_text)
+                retry_reason = generate.incomplete_reason(
+                    content_type, retry_text)
+            except generate.GenerationError as e:
+                retry_text, retry_reason = "", str(e)
+            # close the served partial deterministically
+            served = generate.repair_close(content_type, text)
+            if served != text:
+                emit(rewrite_links(served[len(text):], fork, gen_era))
+            if not client_gone:
+                try:
+                    self.wfile.write(b"0\r\n\r\n")
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            if retry_reason:
+                print(f"aohell retry also incomplete {path}: "
+                      f"{retry_reason}; not canonizing", flush=True)
+                return
+            text, repairs = retry_text, repairs + 1
+        elif not client_gone:
+            try:
+                self.wfile.write(b"0\r\n\r\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass
         # canon bytes are the link-rewritten form, minus bridge injection,
         # so a revisit serves byte-identical content
         canon = rewrite_links(text, fork, gen_era).encode()

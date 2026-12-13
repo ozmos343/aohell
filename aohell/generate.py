@@ -185,20 +185,41 @@ class GroqModel:
             except Exception as e:
                 raise GenerationError(
                     f"model unreachable: {type(e).__name__}")
-        with resp:
-            for raw in resp:
-                if not raw.startswith(b"data:"):
-                    continue
-                payload = raw[5:].strip()
-                if payload == b"[DONE]":
-                    break
-                try:
-                    delta = json.loads(payload)["choices"][0]["delta"]
-                except Exception:
-                    continue
-                text = delta.get("content") or ""
-                if text:
-                    yield text
+        # stream integrity: a generation is complete only if the
+        # terminal [DONE] arrives and finish_reason is not "length".
+        # mid-stream http errors / dropped connections raise, so the
+        # caller never canonizes a truncation as final.
+        saw_done = False
+        finish_reason = None
+        try:
+            with resp:
+                for raw in resp:
+                    if not raw.startswith(b"data:"):
+                        continue
+                    payload = raw[5:].strip()
+                    if payload == b"[DONE]":
+                        saw_done = True
+                        break
+                    try:
+                        choice = json.loads(payload)["choices"][0]
+                    except Exception:
+                        continue
+                    if choice.get("finish_reason"):
+                        finish_reason = choice["finish_reason"]
+                    text = choice.get("delta", {}).get("content") or ""
+                    if text:
+                        yield text
+        except GenerationError:
+            raise
+        except Exception as e:
+            raise GenerationError(
+                f"model stream cut mid-generation: {type(e).__name__}")
+        if finish_reason == "length":
+            raise GenerationError(
+                "model stream truncated: finish_reason=length")
+        if not saw_done:
+            raise GenerationError(
+                "model stream ended without terminal marker")
 
 
 class FakeModel:
@@ -273,6 +294,64 @@ def strip_fences(text: str) -> str:
     return _FENCE_RE.sub("", text).strip() + "\n"
 
 
+def incomplete_reason(content_type: str, text: str) -> str | None:
+    """why this artifact is a truncation, or None if it looks whole.
+
+    structural terminators per type: html must close </html>, css
+    braces must balance, xml/svg must end on a closing tag. plain
+    text has no terminator — stream-level signals (terminal marker,
+    finish_reason) are its only integrity check.
+    """
+    stripped = text.rstrip()
+    if not stripped:
+        return "empty output"
+    low = stripped.lower()
+    if content_type == "text/html":
+        if not low.endswith("</html>"):
+            return "html missing closing </html> (cut mid-page)"
+    elif content_type == "text/css":
+        # crude brace balance ignoring strings/comments is enough:
+        # a truncation leaves depth > 0, a whole sheet returns to 0
+        depth = 0
+        for ch in re.sub(r"/\*.*?\*/", "", text, flags=re.S):
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+        if depth > 0:
+            return "css missing closing braces (cut mid-rule)"
+        if "/*" in text and "*/" not in text.rsplit("/*", 1)[1]:
+            return "css unterminated comment (cut mid-rule)"
+    elif content_type in ("application/xml", "application/rss+xml",
+                          "image/svg+xml"):
+        root = re.search(r"<([\w:.-]+)[\s>]", re.sub(
+            r"<\?.*?\?>|<!--.*?-->", "", stripped, flags=re.S))
+        if not root or not (
+                low.endswith(f"</{root.group(1).lower()}>")
+                or stripped.endswith("/>")):
+            return "xml missing closing root tag (cut mid-document)"
+    return None
+
+
+def repair_close(content_type: str, text: str) -> str:
+    """deterministic close for a truncated artifact being *served*.
+
+    the served bytes render sanely; canon only ever stores a complete
+    generation, never this repair.
+    """
+    if content_type == "text/html" and \
+            not text.rstrip().lower().endswith("</html>"):
+        suffix = ""
+        if "</body>" not in text.lower():
+            suffix += "</body>"
+        return text + suffix + "</html>\n"
+    if content_type == "text/css":
+        depth = text.count("{") - text.count("}")
+        if depth > 0:
+            return text + "\n" + "}" * depth + "\n"
+    return text
+
+
 def validate(content_type: str, text: str) -> str | None:
     """return an error string, or None if the artifact is valid enough."""
     if not text.strip():
@@ -308,7 +387,7 @@ def validate(content_type: str, text: str) -> str | None:
     elif content_type == "text/html":
         if "<" not in text:
             return "not html"
-    return None
+    return incomplete_reason(content_type, text)
 
 
 def generate_buffered(model, system: str, user: str, content_type: str,
@@ -316,7 +395,9 @@ def generate_buffered(model, system: str, user: str, content_type: str,
     """generate fully, validate, repair up to max_repairs times.
 
     used for js/json/svg where a syntax error is dead in a boring way.
-    returns (text, repair_attempts). serves best version after repairs.
+    returns (text, repair_attempts). if still invalid/incomplete after
+    repairs, raises GenerationError: a truncation never canonizes,
+    the next visit regenerates.
     """
     max_tokens = MAX_TOKENS.get(content_type, 1200)
     text = strip_fences("".join(model.stream(system, user, max_tokens)))
@@ -332,4 +413,7 @@ def generate_buffered(model, system: str, user: str, content_type: str,
         if validate(content_type, candidate) is None:
             return candidate, repairs
         text, error = candidate, validate(content_type, candidate)
+    if error:
+        raise GenerationError(
+            f"generation incomplete after {repairs} repairs: {error}")
     return text, repairs
