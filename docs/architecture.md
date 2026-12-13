@@ -58,6 +58,26 @@ completes. js/json/svg generate-validate-repair first, then stream out:
 a syntax error is dead in a boring way. canon bytes equal served bytes
 (bridge injection is deterministic on serve).
 
+completion integrity (dec 13, 2026): under groq load a stream could cut
+mid-page (429/503 mid-stream, dropped connection, `finish_reason=length`
+on dense prompt-v2 pages) and the truncation canonized permanently.
+now a generation is complete only if the groq terminal `[DONE]` arrives
+with a non-length finish reason *and* the artifact carries its
+structural terminator (`</html>`, balanced css braces, closing xml/svg
+root; plain text relies on the stream signals alone). on incomplete,
+the leader keeps the partial it already saw, deterministically
+repair-closed so it renders, and generation retries once — buffered,
+1.5x token budget, "previous attempt was cut off" note, 3s backoff
+unless it was a length truncation. only a complete retry canonizes;
+followers and revisits get that canon, byte-identical thereafter. if
+the retry also fails, nothing canonizes and the next visit regenerates
+(followers get the in-fiction 503). buffered types that stay
+invalid/incomplete after repairs raise instead of canonizing their
+best effort. a client disconnect mid-serve no longer truncates canon
+either: the model stream drains to completion before canonizing.
+pre-fix truncated artifacts already in preview canon (10 found dec 13:
+7 html, 2 css, 1 xml; prod clean) stay — canon is canon, no migration.
+
 ## prompt v2 + era spec version (dec 13, 2026)
 
 oz's critique: generated pages came out clean white modern minimal
