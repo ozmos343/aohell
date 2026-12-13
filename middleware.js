@@ -12,7 +12,9 @@
 // badge: shell reads the aohell-env-mode cookie set here and shows
 // its own preview badge. noindex: x-canonical-preview tells the
 // preview service this is canonical traffic, skip X-Robots-Tag.
-// visitor override: ?env=preview|prod|clear, cookie casu-env-aohell,
+// visitor override: ?env=preview|prod|clear (dev and
+// development alias preview, oz dec 13 2026; cookie always
+// stores canonical preview), cookie casu-env-aohell,
 // precedence query > cookie > switch. fail-open: any error -> prod.
 
 const SLUG = "aohell";
@@ -23,7 +25,9 @@ const PREVIEW_ORIGIN = "https://aohell.preview.casuconsulto.click";
 
 export default async function middleware(request) {
   const url = new URL(request.url);
-  const env = url.searchParams.get("env");
+  const rawEnv = url.searchParams.get("env");
+  const env = rawEnv === "dev" || rawEnv === "development"
+    ? "preview" : rawEnv;
   const cookieName = "casu-env-" + SLUG;
   let mode = null;
   let source = "switch";

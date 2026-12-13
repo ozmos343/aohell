@@ -16,8 +16,9 @@
   };
   $("mute").textContent = state.muted ? "sound: off" : "sound: on";
 
-  // preview badge: middleware sets aohell-env-mode on canonical
-  // responses; the shell shows the badge itself in preview mode.
+  // development badge: middleware sets aohell-env-mode on
+  // canonical responses; shell shows "(under development)"
+  // in preview mode (identifiers stay preview, oz dec 13 2026).
   var envMode = (document.cookie || "").split(";")
     .map(function (part) { return part.trim(); })
     .filter(function (part) { return part.indexOf("aohell-env-mode=") === 0; })

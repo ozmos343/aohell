@@ -57,4 +57,20 @@ globalThis.fetch = async () => { throw new Error("down"); };
 resp = await middleware(req("https://aohell.casuconsulto.click/"));
 check("mode fetch failure fails open to prod",
   resp.headers.get("x-served-from") === "prod");
+// dev/development alias preview, cookie stores canonical preview
+switchMode = "prod";
+globalThis.fetch = async () => ({
+  ok: true,
+  json: async () => ({ mode: switchMode }),
+});
+for (const spelling of ["dev", "development"]) {
+  resp = await middleware(
+    req("https://aohell.casuconsulto.click/?env=" + spelling));
+  const cs = resp.headers.getSetCookie
+    ? resp.headers.getSetCookie().join("\n")
+    : (resp.headers.get("set-cookie") || "");
+  check("env=" + spelling + " aliases preview",
+    resp.headers.get("x-served-from") === "preview" &&
+    cs.includes("casu-env-aohell=preview"));
+}
 process.exit(failures ? 1 : 0);

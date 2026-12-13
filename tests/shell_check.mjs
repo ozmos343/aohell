@@ -92,7 +92,7 @@ try {
 check("mute persisted label", window.document.querySelector("#mute").textContent.includes("sound:"));
 check("preview badge shown when aohell-env-mode=preview",
   !window.document.querySelector("#envbadge").hidden &&
-  window.document.querySelector("#envbadge").textContent === "preview");
+  window.document.querySelector("#envbadge").textContent === "(under development)");
 
 // narrow-layout rules (dec 13 iphone clipping: chrome wider than the
 // viewport). jsdom has no layout engine, so these assert the rules
