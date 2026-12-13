@@ -37,6 +37,21 @@
     }
     send("navigating", { href: href });
   }, true);
+  // progress: while the document streams in, report dom growth so
+  // the shell can fire data bursts when bytes actually move (and
+  // stay silent between). stops shortly after load.
+  var lastLen = 0, ticks = 0;
+  var progressTimer = setInterval(function () {
+    ticks++;
+    var len = document.documentElement
+      ? document.documentElement.outerHTML.length : 0;
+    if (len - lastLen > 200) {
+      send("progress", { delta: len - lastLen });
+      lastLen = len;
+    }
+    if ((document.readyState === "complete" && ticks > 4) || ticks > 240)
+      clearInterval(progressTimer);
+  }, 300);
   if (document.readyState === "complete") reportBytes();
   else addEventListener("load", reportBytes);
   send("ready", {});

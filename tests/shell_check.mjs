@@ -34,9 +34,9 @@ window.document.cookie = "aohell-env-mode=preview; Path=/";
 const audioContexts = [];
 class StubParam {
   constructor(v = 0) { this.value = v; this.events = []; }
-  setValueAtTime(v) { this.value = v; this.events.push(["set", v]); }
-  linearRampToValueAtTime(v) { this.value = v; this.events.push(["lin", v]); }
-  exponentialRampToValueAtTime(v) { this.value = v; this.events.push(["exp", v]); }
+  setValueAtTime(v, t) { this.value = v; this.events.push(["set", v, t]); }
+  linearRampToValueAtTime(v, t) { this.value = v; this.events.push(["lin", v, t]); }
+  exponentialRampToValueAtTime(v, t) { this.value = v; this.events.push(["exp", v, t]); }
   cancelScheduledValues() {}
 }
 class StubNode {
@@ -48,6 +48,7 @@ class StubAudioContext {
     this.state = "suspended"; this.currentTime = 0;
     this.sampleRate = 44100; this.destination = new StubNode();
     this.gains = []; this.oscillators = []; this.resumeCalls = 0;
+    this.bufferSources = []; this.filters = [];
     audioContexts.push(this);
   }
   resume() { this.resumeCalls++; this.state = "running"; return Promise.resolve(); }
@@ -57,8 +58,8 @@ class StubAudioContext {
   }
   createOscillator() {
     const n = new StubNode(); n.frequency = new StubParam(440);
-    n.type = "sine"; n.started = 0;
-    n.start = () => { n.started++; }; n.stop = () => {};
+    n.type = "sine"; n.started = 0; n.startAt = null;
+    n.start = (t) => { n.started++; n.startAt = t; }; n.stop = () => {};
     this.oscillators.push(n); return n;
   }
   createDynamicsCompressor() {
@@ -69,12 +70,15 @@ class StubAudioContext {
   }
   createBiquadFilter() {
     const n = new StubNode(); n.type = "";
-    n.frequency = new StubParam(0); n.Q = new StubParam(0); return n;
+    n.frequency = new StubParam(0); n.Q = new StubParam(0);
+    this.filters.push(n); return n;
   }
   createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
   createBufferSource() {
     const n = new StubNode(); n.buffer = null; n.loop = false;
-    n.start = () => {}; return n;
+    n.started = 0; n.startAt = null;
+    n.start = (t) => { n.started++; n.startAt = t; }; n.stop = () => {};
+    this.bufferSources.push(n); return n;
   }
 }
 window.AudioContext = StubAudioContext;
@@ -141,15 +145,34 @@ check("interrupted context resumes on next gesture",
 window.document.querySelector("#target").value = "example.com";
 window.document.querySelector("#connectbar")
   .dispatchEvent(new window.Event("submit", { cancelable: true }));
-check("submit schedules handshake tones", actx.oscillators.length >= 8 &&
+check("submit schedules handshake tones", actx.oscillators.length >= 40 &&
   actx.oscillators.every((o) => o.started === 1));
-const toneLevels = actx.gains.slice(2)
-  .flatMap((g) => g.gain.events.filter((e) => e[0] === "set").map((e) => e[1]));
-check("tone gains clearly audible (max >= 0.16)",
-  Math.max(...toneLevels) >= 0.16);
-const hiss = actx.gains[1];
-check("handshake hiss ramps to 0.16, subtle vs tones",
-  hiss.gain.events.some((e) => e[0] === "lin" && e[1] === 0.16));
+const toneLevels = actx.gains.slice(1)
+  .flatMap((g) => g.gain.events.filter((e) => e[0] === "exp").map((e) => e[1]));
+check("tone gains clearly audible (max >= 0.13)",
+  Math.max(...toneLevels) >= 0.13);
+// handshake as a phased sequence (oz dec 13: static hiss tells
+// nothing). assert the phases exist at their times/frequencies and
+// that no constant hiss bed is held: noise comes only as bursts.
+const freqAt = (f, t0, t1) => actx.oscillators.some((o) =>
+  o.frequency.events.some((e) => e[0] === "set" && e[1] === f) &&
+  o.startAt >= t0 && o.startAt <= t1);
+check("dial tone 350+440 at 0s", freqAt(350, 0, 0.1) && freqAt(440, 0, 0.1));
+check("dtmf digits 0.78-1.8s", freqAt(770, 0.7, 1.9) && freqAt(941, 0.7, 1.9));
+check("ringback 440+480 ~1.95s", freqAt(480, 1.9, 2.1));
+check("answer tone 2100 ~3.1s", freqAt(2100, 3.0, 3.2));
+check("v.8 chirps ~4.2s", freqAt(1375, 4.1, 4.8) && freqAt(2002, 4.1, 4.8));
+check("line probing steps ~4.85s", freqAt(3600, 5.2, 5.6));
+check("training warble ~5.55s", freqAt(2250, 5.5, 6.5));
+const lastTone = Math.max(...actx.oscillators.map((o) => o.startAt));
+check("handshake ends ~7.9s then quiet", lastTone > 7.4 && lastTone < 8.2);
+check("noise only as scheduled bursts, no hiss bed",
+  actx.bufferSources.length >= 3 &&
+  actx.bufferSources.every((b) => b.started === 1 && b.startAt >= 6.4) &&
+  actx.filters.every((f) => f.type === "bandpass"));
+check("status narrates handshake phases",
+  ["dial tone", "ringing", "answer tone", "negotiating", "training"]
+    .every((t) => js.includes(t)));
 window.document.querySelector("#mute").click();
 check("mute ramps master to 0 and persists",
   master.gain.events.some((e) => e[0] === "lin" && e[1] === 0) &&
