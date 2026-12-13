@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/_aohell/bridge.js"></script>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Sign In</title>
+<style type="text/css">
+body{font-family:Verdana, Geneva;font-size:10pt;color:#000;background:#c0c0c0;margin:0;padding:0;}
+h1{font-family:"Arial Black",sans-serif;font-size:12pt;color:#000080;margin:0;padding:4px;}
+.nav a{color:#ffffcc;text-decoration:none;font-weight:bold;}
+.nav a:hover{color:#ffffcc;text-decoration:underline;}
+.content{background:#ffffcc;padding:8px;}
+.promo{background:#c0c0c0;padding:8px;}
+.footer{background:#c0c0c0;font-size:8pt;color:#000;padding:4px;text-align:center;}
+.ticker{background:#ff0000;color:#ffffcc;padding:2px;font-size:8pt;}
+.weather{background:#000080;color:#ffffcc;padding:2px;font-size:8pt;}
+</style>
+<script type="text/javascript">
+var tickerItems = ["Google Stock $1,234.56 (+12.34%)","Google Blog: New Features","Google Press Release: 1999 Q3"];
+var idx=0;
+function rotateTicker(){
+  document.getElementById('ticker').innerHTML = tickerItems[idx];
+  idx = (idx+1)%tickerItems.length;
+}
+setInterval(rotateTicker,4000);
+window.onload=rotateTicker;
+</script>
+</head>
+<body>
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+<td colspan="3" bgcolor="#000080" style="height:30px;">
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+<td width="20%"><a href="/f/psoyu1o1ss/1999/index.html" class="nav"><font color="#ffffcc">Home</font></a></td>
+<td width="20%"><a href="/f/psoyu1o1ss/1999/about/team.html" class="nav"><font color="#ffffcc">About</font></a></td>
+<td width="20%"><a href="/f/psoyu1o1ss/1999/services.html" class="nav"><font color="#ffffcc">Services</font></a></td>
+<td width="20%"><a href="/f/psoyu1o1ss/1999/contact.html" class="nav"><font color="#ffffcc">Contact</font></a></td>
+<td width="20%" align="right"><font color="#ffffcc">You have 3 new messages</font></td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td colspan="3" id="ticker" class="ticker"></td>
+</tr>
+<tr>
+<td width="15%" valign="top" class="nav" style="background:#000080;color:#ffffcc;">
+<table border="0" cellpadding="4" cellspacing="0">
+<tr><td><a href="/f/psoyu1o1ss/1999/sports.html">SPORTS</a></td></tr>
+<tr><td><a href="/f/psoyu1o1ss/1999/money.html">MONEY</a></td></tr>
+<tr><td><a href="/f/psoyu1o1ss/1999/zones.html">ZONES</a></td></tr>
+<tr><td><a href="/f/psoyu1o1ss/1999/tech.html">TECH</a></td></tr>
+<tr><td><a href="/f/psoyu1o1ss/1999/entertainment.html">ENTERTAINMENT</a></td></tr>
+</table

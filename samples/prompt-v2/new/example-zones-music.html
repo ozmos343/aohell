@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/_aohell/bridge.js"></script>
+<meta charset="utf-8">
+<title>Music Zone - Example.com</title>
+<style>
+body {font-family: Verdana, Geneva, sans-serif; font-size: 10pt; margin:0; background:#ffffcc;}
+h1,h2,h3 {font-family: Arial,Helvetica,sans-serif;}
+.nav a {color:#000080; text-decoration:none;}
+.nav a:hover {text-decoration:underline;}
+.header {background:#000080; color:white; padding:5px;}
+.ticker {background:#c0c0c0; color:#000080; font-weight:bold; height:20px; overflow:hidden;}
+.ticker marquee {color:#000080;}
+.weather {background:#c0c0c0; padding:5px; font-size:9pt;}
+.poll {background:#ffffcc; padding:5px; border:1px solid #c0c0c0;}
+.member {background:#ffffcc; padding:5px; border:1px solid #c0c0c0;}
+.buddy {background:#ffffcc; padding:5px; border:1px solid #c0c0c0;}
+.footer {background:#000080; color:white; font-size:8pt; text-align:center; padding:5px;}
+.button {font-family:Verdana; font-size:9pt; background:#c0c0c0; border:1px outset #fff;}
+</style>
+<script>
+function tick(){var e=document.getElementById('ticker');e.scrollLeft+=2;if(e.scrollLeft>e.scrollWidth) e.scrollLeft=0;}
+setInterval(tick,50);
+</script>
+</head>
+<body bgcolor="#ffffcc">
+<div class="header"><h1>Music Zone – Example.com</h1></div>
+
+<div class="ticker" id="ticker"><marquee behavior="scroll" direction="left">Breaking: New album “Back to the Future” by The Time Travelers! 3 new messages in your inbox!</marquee></div>
+
+<table width="100%" border="0" cellpadding="5" cellspacing="0">
+<tr>
+<td width="15%" valign="top" class="nav">
+<table width="100%" border="0" cellpadding="2" cellspacing="0">
+<tr><td><a href="/f/eq9yr2ixmc/1999/index.html">HOME</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/zones/music.html">MUSIC</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/zones/sports.html">SPORTS</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/zones/finance.html">FINANCE</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/zones/tech.html">TECH</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/about/team.html">ABOUT US</a></td></tr>
+<tr><td><a href="/f/eq9yr2ixmc/1999/contact.html">CONTACT</a></td></tr>
+</table>
+</td>
+
+<td width="55%" valign="top">
+<div class="weather">Weather Today: Sunny, 75°F (Wind 5 mph, Humidity 45%)</div>
+<div class="poll"><strong>Poll Of The Day:</strong><br>
+Which genre do you prefer?<br>
+<form>
+<input type="radio" name="genre" value="rock">Rock<br>
+<input type="radio" name="genre" value="pop">Pop<br>
+<input type="radio" name="genre" value="jazz">Jazz<br>
+<input type="radio" name="genre" value="hiphop">Hip‑Hop<br>
+<input type="submit" value="Vote" class="button">
+</form>
+</div>
+
+<div class="member"><strong>Member Spotlight:</strong><br>
+John Doe – Springfield, IL – Member since 02/15/1998 – Favorite Artist: Nirvana – Favorite Song: “Smells Like Teen Spirit”</div>
+
+<h2>Top 10 Music Channels</h2>
+<table border="1" cellpadding="3" cellspacing="0" width="100%">
+<tr><th>Channel</th><th>Genre</th><th>Owner</th></tr>
+<tr><td>Rock 101</td><td>Rock</td><td>Mike "Maverick" Lee</td></tr>
+<tr><td>Pop Pulse</td><td>Pop</td><td>Sara K. Kim</td></tr>
+<tr><td>Jazz Junction</td><td>Jazz</td><td>Dr. Angela Rios</td></tr>
+<tr><td>Hip‑Hop Hub</td><td>Hip‑Hop</td><td>DJ Kato</td></tr>
+<tr><td>Classical Corner</td><td>Classical</td><td>Mr. Gerald Finch</td></tr>
+<tr><td>Country Creek</td><td>Country</td><td>Larry W. Scott</td></tr>
+<tr><td>Reggae Rhythm</td><td>Reggae</td><td>Mariana T. Torres</td></tr>
+<tr><td>Electronic Echo</td><td>Electronic</td><td>Tommy "Pulse" R.</td></tr>
+<tr><td>Blues Bay</td><td>Blues</td><td>Hannah B. Lee</td></tr>
+<tr><td>Metal Mania</td><td>Metal</td><td>Alex P. Stone</td></tr>
+</table>
+
+<h2>Upcoming Live Events</h2>
+<table border="1" cellpadding="3" cellspacing="0" width="100%">
+<tr><th>Date</th><th>Event</th><th>Location</th></tr>
+<tr><td>12/25/1999</td><td>Jazz Night with the Blue Note Trio</td><td>Downtown Jazz Club</td></tr>
+<tr><td>12/28/1999</td><td>Rock Fest – Live in the Park</td><td>Central Park, 5th Ave</td></tr>
+<tr><td>01/02/2000</td><td>Hip‑Hop Battle – Street Beats</td><td>Warehouse 13</td></tr>
+<tr><td>01/10/2000</td><td>Classical Gala – Symphony Orchestra</td><td>Grand Hall, City Center</td></tr>
+<tr><td>01/15/2000</td><td>Country Roads Live</td><td>Ranch View Arena</td></tr>
+<tr><td>01/20/2000</td><td>Electronic Dance Night</td><td>Club Neon</td></tr>
+<tr><td>01/25/2000</td><td>Blues Brunch</td><td>Riverfront Café</td></tr>
+</table>
+
+<h2>Keyword Search</h2>
+<form action="/f/eq9yr2ixmc/1999/search.html" method="get">
+<input type="text" name="q" size="20" class="button">
+<input type="submit" value="GO WORDS" class="button">
+</form>
+</td>
+
+<td width="30%" valign="top">
+<div class="buddy"><strong>Your Friends Online</strong><br>12 Friends Online – 5 Offline</div>
+<div class="promo"><strong>Promo Rail</strong><br>
+<p><a href="/f/eq9yr2ixmc/1999/promo/holiday.html">Holiday Music Bundle – 20% Off!</a></p>
+<p><a href="/f/eq9yr2ixmc/1999/promo/album.html">New Album Release – “Back to the Future” – 1999 Edition</a></p>
+<p><a href="/f/eq9yr2ixmc/1999/promo/contest.html">Win a Ticket to the Rock Fest – 12/28/1999</a></p>
+</div>
+</td>
+</tr>
+</table>
+
+<div class="footer">
+© 1999 Example.com – All Rights Reserved.<br>
+Last Updated: 12/13/1999 | Contact: <a href="mailto:contact@zones.example.com">contact@zones.example.com</a>
+</div>
+</body>
+</html>

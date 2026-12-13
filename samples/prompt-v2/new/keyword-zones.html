@@ -1,0 +1,130 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head><script src="/_aohell/bridge.js"></script>
+<title>DAILUPNET ZONES - YOUR GLOBAL CONNECTION</title>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<style type="text/css">
+body{font-family:Verdana,Geneva;font-size:10px;margin:0;padding:0;background:#ffffcc;color:#000000;}
+a{color:#000080;text-decoration:none;}
+a:hover{text-decoration:underline;}
+table{border-collapse:collapse;}
+td{padding:2px 5px;}
+.header{background:#000080;color:#c0c0c0;font-weight:bold;font-size:11px;}
+.nav{background:#000080;color:#c0c0c0;font-weight:bold;font-size:10px;}
+.channel{background:#008080;color:#ffffff;font-weight:bold;padding:2px 5px;margin-bottom:2px;}
+.keyword-box{background:#c0c0c0;font-size:10px;padding:2px;margin:2px 0;}
+.buddy-list{background:#ffffcc;border:1px solid #c0c0c0;font-size:9px;}
+.footer{background:#000080;color:#c0c0c0;font-size:9px;padding:5px 0;text-align:center;}
+.ticker{background:#ff0000;color:#ffffcc;font-size:9px;}
+.weather{background:#ffffcc;border:1px solid #c0c0c0;font-size:9px;}
+.poll{background:#ffffcc;border:1px solid #c0c0c0;font-size:9px;}
+.spotlight{background:#ffffcc;border:1px solid #c0c0c0;font-size:9px;}
+</style>
+<script type="text/javascript">
+var tickerText = "  DIAL: 12.34 (+0.56)  |  GOOG: 1345.67 (-12.34)  |  NASDAQ: 9210.50 (+1.20%)  |  NYSE: 28000.00 (+0.10%)  ";
+var tickerPos = 0;
+function scrollTicker() {
+  tickerPos++;
+  if (tickerPos > tickerText.length) tickerPos = 0;
+  document.getElementById('ticker').innerHTML = tickerText.substr(tickerPos) + tickerText.substr(0, tickerPos);
+  setTimeout(scrollTicker, 200);
+}
+window.onload = scrollTicker;
+</script>
+</head>
+<body bgcolor="#ffffcc">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td class="header">DAILUPNET - YOUR GLOBAL CONNECTION</td></tr>
+<tr><td class="ticker" id="ticker"></td></tr>
+</table>
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td width="18%" valign="top" class="nav">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td class="channel">SPORTS</td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/sports.html">Live Scores</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/sports/teams.html">Team Roster</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/sports/players.html">Player Profiles</a></td></tr>
+<tr><td class="channel">MONEY</td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/money/markets.html">Market Data</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/money/analysis.html">Analysis</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/money/portfolio.html">Portfolio Tracker</a></td></tr>
+<tr><td class="channel">ZONES</td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/zones.html">Zone Map</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/zones/updates.html">Zone Updates</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/zones/faq.html">FAQ</a></td></tr>
+<tr><td class="channel">ENTERTAINMENT</td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/entertainment/music.html">Music</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/entertainment/movies.html">Movies</a></td></tr>
+<tr><td><a href="/f/u82cistqt4/1999/entertainment/games.html">Games</a></td></tr>
+</table>
+</td>
+<td width="64%" valign="top" bgcolor="#ffffcc">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td colspan="2" class="header">WELCOME TO DAILUPNET ZONES</td></tr>
+<tr><td colspan="2">
+<p>Dear DialUpNet User,</p>
+<p>Explore the latest zones added to our global network. In 1999, we added the <b>Hawaii</b> zone, providing faster access for visitors to Honolulu and Maui.</p>
+</td></tr>
+<tr>
+<td width="60%" valign="top">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td class="header">NEWS TICKER</td></tr>
+<tr><td><div class="ticker" id="ticker2"></div></td></tr>
+<tr><td class="header">POLL OF THE DAY</td></tr>
+<tr><td class="poll">
+<form action="/f/u82cistqt4/1999/poll/submit.html" method="get">
+<p>Which dial-up speed do you prefer?<br>
+<input type="radio" name="speed" value="28.8"> 28.8 kbps
+<input type="radio" name="speed" value="56"> 56 kbps
+<input type="radio" name="speed" value="128"> 128 kbps<br>
+<input type="submit" value="SUBMIT" style="background:#c0c0c0;border:1px solid #000080;">
+</p>
+</form>
+</td></tr>
+<tr><td class="header">WEATHER BOX</td></tr>
+<tr><td class="weather">
+<p>Today: 72°F, Sunny. Tonight: 58°F, Clear.</p>
+</td></tr>
+<tr><td class="header">MEMBER SPOTLIGHT</td></tr>
+<tr><td class="spotlight">
+<p><b>John 'Pixel' Smith</b> from <i>Tampa, FL</i> has been a member since 1998 and logged over 1,234,567 bytes of data.</p>
+</td></tr>
+<tr><td class="header">YOU'VE GOT MAIL</td></tr>
+<tr><td><font color="#ff0000">You have 3 new messages.</font></td></tr>
+<tr><td class="header">KEYWORD SEARCH</td></tr>
+<tr><td>
+<form action="/f/u82cistqt4/1999/search.html" method="get">
+<input type="text" name="q" size="15" class="keyword-box"><input type="submit" value="GO" style="background:#c0c0c0;border:1px solid #000080;">
+</form>
+</td></tr>
+<tr><td class="header">SITE MAP</td></tr>
+<tr><td>
+<ul>
+<li><a href="/f/u82cistqt4/1999/about/team.html">About Us – Team</a></li>
+<li><a href="/f/u82cistqt4/1999/services.html">Services</a></li>
+<li><a href="/f/u82cistqt4/1999/forums.html">Community Forums</a></li>
+<li><a href="/f/u82cistqt4/1999/help.html">Help & FAQ</a></li>
+<li><a href="/f/u82cistqt4/1999/contact.html">Contact Us</a></li>
+</ul>
+</td></tr>
+</table>
+</td>
+<td width="40%" valign="top">
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td class="header">MEMBER COUNTS</td></tr>
+<tr><td class="spotlight">
+<p>Active Users: 12,345<br>
+New Signups Today: 67<br>
+Total Data Served: 3,456,789,012 bytes</p>
+</td></tr>
+<tr><td class="header">PROMO BUDDY LIST</td></tr>
+<tr><td class="buddy-list">
+<p>Invite your friends:<br>
+<a href="/f/u82cistqt4/1999/invite.html">Invite Now</a></p>
+<ul>
+<li>Bob Jones (Los Angeles) – 56 kbps</li>
+<li>Linda Kim (Seoul) – 28.8 kbps</li>
+<li>Ahmed El-Sayed (Cairo) – 56 kbps
