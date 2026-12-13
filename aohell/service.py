@@ -66,7 +66,7 @@ class App:
         self.store = Store(db_path)
         self.model = model  # lazy from env when None
         self.caps = Caps()
-        self.inflight: dict[str, threading.Event] = {}
+        self.inflight: dict[str, list] = {}  # key -> [event, result_key]
         self.inflight_lock = threading.Lock()
         # asset stampede vs provider rate limits: two dreams at a time
         self.gen_semaphore = threading.Semaphore(2)
@@ -354,15 +354,18 @@ class Handler(BaseHTTPRequestHandler):
 
         # in-flight dedupe: followers wait for the leader's canon
         with self.app.inflight_lock:
-            event = self.app.inflight.get(key)
-            leader = event is None
+            slot = self.app.inflight.get(key)
+            leader = slot is None
             if leader:
-                event = threading.Event()
-                self.app.inflight[key] = event
+                slot = [threading.Event(), None]
+                self.app.inflight[key] = slot
         if not leader:
-            event.wait(timeout=120)
-            art = store.get_artifact(key, count_view=True)
+            slot[0].wait(timeout=180)
+            art = store.get_artifact(slot[1] or key, count_view=True)
             if art:
+                if art.key != key:  # leader leaked to an adjacent era
+                    return self._redirect(urls.fork_url(
+                        art.fork, art.era, art.path, art.query))
                 return self._serve_artifact(art, canon="joined")
             return self._send(503, b"this page is temporarily unavailable, "
                               b"please try your request again later\n",
@@ -370,11 +373,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with self.app.gen_semaphore:
                 return self._generate(fork_row, fork, era, path, q, key,
-                                      anchor, post_fields)
+                                      anchor, post_fields, slot)
         finally:
             with self.app.inflight_lock:
                 self.app.inflight.pop(key, None)
-            event.set()
+            slot[0].set()
 
     def _serve_artifact(self, art: Artifact, canon: str):
         body = art.body
@@ -401,7 +404,8 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
     def _generate(self, fork_row: dict, fork: str, era: str, path: str,
-                  query: str, key: str, anchor: str, post_fields):
+                  query: str, key: str, anchor: str, post_fields,
+                  slot: list | None = None):
         store = self.app.store
         if self.app.generation_off:
             return self._send(503, b"aohell is resting its modem. "
@@ -435,6 +439,8 @@ class Handler(BaseHTTPRequestHandler):
                         urls.fork_url(fork, leaked, path, query))
                 gen_era, leak_from = leaked, era
                 key = leak_key
+                if slot is not None:
+                    slot[1] = key
 
         ancestors = []
         if parent:

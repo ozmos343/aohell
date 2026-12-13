@@ -234,10 +234,12 @@ class TestService(ServerCase):
 
     def test_era_is_identity(self):
         fork = self.connect_keyword("eras")
-        _, h99, _ = self.req(f"/f/{fork['fork']}/1999/zones/")
-        _, h97, _ = self.req(f"/f/{fork['fork']}/1997/zones/")
+        # assets never leak, so era identity is deterministic here;
+        # html pages may leak to an adjacent era by design
+        _, h99, _ = self.req(f"/f/{fork['fork']}/1999/style.css")
+        _, h97, _ = self.req(f"/f/{fork['fork']}/1997/style.css")
         self.assertEqual(h99.get("X-Aohell-Era"), "1999")
-        self.assertIn(h97.get("X-Aohell-Era"), ("1997", "1999"))
+        self.assertEqual(h97.get("X-Aohell-Era"), "1997")
 
     def test_root_absolute_asset_via_referer(self):
         fork = self.connect_keyword("referer")
