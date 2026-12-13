@@ -26,6 +26,10 @@ class Era:
     voice: str          # corporate voice for shell/status copy
     baud: tuple[int, ...]  # baud dial stops this era offers, bits/sec
     chrome: str         # shell css class suffix
+    visual: str = ""    # concrete palette/layout/density direction
+    typography: str = ""  # period fonts + casing habits
+    furniture: str = ""   # era-plausible page furniture (vary, not checklist)
+    anti: str = ""        # explicit anti-modern list for this era
 
 
 ERAS: tuple[Era, ...] = (
@@ -35,6 +39,15 @@ ERAS: tuple[Era, ...] = (
               "everything is a document with headings and horizontal rules",
         tech="html 2.0 only. no tables for layout, no css, no javascript",
         voice="academic, terse",
+        visual="default grey (#c0c0c0) page, black Times text, blue "
+               "unvisited / purple visited links, sparse document flow, "
+               "small inline images with alt text, horizontal rules",
+        typography="Times New Roman default, Title Case headings, "
+                   "no font tags yet",
+        furniture="document headings, lists of links, author email "
+                  "footer, 'last modified' line",
+        anti="no tables for layout, no css, no color backgrounds, "
+             "no marketing voice, no emoji",
         baud=(14400, 28800), chrome="era-1994",
     ),
     Era(
@@ -48,6 +61,23 @@ ERAS: tuple[Era, ...] = (
              "tiny inline javascript rollovers at most. no flexbox, no "
              "grid, no css frameworks, no rounded corners",
         voice="earnest amateur, exclamation points, sign my guestbook",
+        visual="loud personal-page palette: black or navy starfield / "
+               "tiled texture background (bgcolor + repeating pattern "
+               "feel), neon text (lime, cyan, magenta, yellow), "
+               "centered 640px table column, rainbow rules, animated-"
+               "gif divider bars, beveled table borders, dense "
+               "cluttered layout, badges and award ribbons, "
+               "under-construction signs",
+        typography="Comic Sans MS / Arial / Times mixed freely via "
+                   "<font> tags, Title Case And Random Capitalization, "
+                   "~*~decorated~*~ headings, exclamation points, "
+                   "handles like xX_ShadowFox_Xx",
+        furniture="hit counter (000042), guestbook, webring nav "
+                  "(prev/random/next), email-me link, midi mention, "
+                  "awards, 'best viewed at 800x600', last updated date",
+        anti="no clean white minimalism, no rounded cards, no hero "
+             "sections, no sans-serif corporate voice, no emoji, "
+             "no flex/grid, no modern marketing copy",
         baud=(14400, 28800, 56000), chrome="era-1997",
     ),
     Era(
@@ -60,6 +90,25 @@ ERAS: tuple[Era, ...] = (
              "inline javascript. no flexbox, no grid, no modern frameworks",
         voice="cheerful 1999 service provider that does not acknowledge "
               "anything is wrong",
+        visual="portal palette: deep navy (#000080) and teal header "
+               "bands, silver/grey (#c0c0c0) beveled chrome, pale "
+               "yellow (#ffffcc) content cells, red/yellow accent "
+               "bursts, dense three-column table layout (nav rail, "
+               "content, promo rail), channel tabs, keyword boxes, "
+               "small dense link lists everywhere, beveled buttons, "
+               "ticker/news strip; never a bare white page",
+        typography="Verdana/Geneva 10-11px body, Arial Black or "
+                   "Verdana bold Title Case headings, ALL-CAPS channel "
+                   "labels (SPORTS, MONEY, ZONES), keyword: GO WORDS "
+                   "callouts, copyright 1999 footer",
+        furniture="channel/zone nav, keyword search box, buddy-list "
+                  "promo, member counts, 'you've got mail' style "
+                  "notices, stock ticker, weather box, poll of the "
+                  "day, member spotlight with a name and town",
+        anti="no clean white minimalism, no rounded cards, no hero "
+             "sections, no generous whitespace, no emoji, no flex/grid, "
+             "no modern marketing voice ('seamless', 'empower', "
+             "'journey'), no lorem ipsum",
         baud=(28800, 56000, 128000), chrome="era-1999",
     ),
     Era(
@@ -71,6 +120,21 @@ ERAS: tuple[Era, ...] = (
         tech="xhtml-ish tables and css floats, javascript for menus and "
              "popups, iframes. no flexbox, no grid, no responsive design",
         voice="forum casual, signatures, lol, edit: fixed typo",
+        visual="phpbb/blog palette: steel blue (#006699) and light "
+               "grey-blue (#dee3e7) table rows alternating, white "
+               "content cells with thin borders, sidebar blogroll, "
+               "avatar blocks, dense thread tables with post counts "
+               "and last-post columns, download mirror tables",
+        typography="Verdana 11px, lowercase forum handles, "
+                   "signatures with quotes and rig specs, 'edit:' "
+                   "notes, timestamps like 'Posted: Tue Dec 09, 2003 "
+                   "4:12 pm', Title Case board names",
+        furniture="thread lists, memberlist, who's online box, "
+                  "blogroll, archive by month, download mirrors with "
+                  "file sizes, popup/download counters",
+        anti="no rounded cards, no hero sections, no emoji (emoticon "
+             "text like :) is fine), no flex/grid, no responsive "
+             "design, no modern marketing voice",
         baud=(56000, 128000, 1500000), chrome="era-2003",
     ),
     Era(
@@ -79,6 +143,11 @@ ERAS: tuple[Era, ...] = (
               "beta badges",
         tech="css floats, jquery-era javascript",
         voice="startup cheerful",
+        visual="glossy gradients, rounded tabs, beta badges, "
+               "two-column blog layout",
+        typography="Lucida Grande/Arial, lowercase logo type",
+        furniture="rss icons, tag clouds, friend lists",
+        anti="no flat design, no emoji",
         baud=(128000, 1500000), chrome="era-2007",
     ),
     Era(
@@ -87,6 +156,10 @@ ERAS: tuple[Era, ...] = (
               "cookie banners",
         tech="html5, css3, frameworks",
         voice="product-manager neutral",
+        visual="flat color blocks, big type, card grids",
+        typography="Helvetica Neue light, sentence case",
+        furniture="cookie banner, app badges",
+        anti="no skeuomorphism",
         baud=(1500000,), chrome="era-2013",
     ),
     Era(
@@ -95,6 +168,10 @@ ERAS: tuple[Era, ...] = (
               "subscription",
         tech="modern frameworks, hydration",
         voice="growth-optimized",
+        visual="dark mode, chat widget, paywalls",
+        typography="Inter-like sans, sentence case",
+        furniture="subscription prompts, ai chat bubble",
+        anti="nothing; this era is the cautionary tale",
         baud=(1500000,), chrome="era-2026",
     ),
     Era(
@@ -102,11 +179,15 @@ ERAS: tuple[Era, ...] = (
         style="agent-native pages, spatial interfaces, the future plausibly",
         tech="unknown",
         voice="unknown",
+        visual="unsettling, sparse, agent-addressed",
+        typography="unknown",
+        furniture="unknown",
+        anti="unknown",
         baud=(1500000,), chrome="era-beyond",
     ),
 )
 
-ERA_SPEC_VERSION = 1
+ERA_SPEC_VERSION = 2  # v2: concrete visual/typographic era direction (dec 13)
 HOME_ERA = "1999"
 _BY_ID = {e.id: e for e in ERAS}
 # only unlocked eras participate in leaks in slice 0+1

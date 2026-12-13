@@ -21,7 +21,7 @@ from collections.abc import Iterator
 from . import eras
 
 MAX_TOKENS = {
-    "text/html": 1800,
+    "text/html": 2600,  # prompt v2 demands dense pages; baud paces it
     "text/javascript": 1600,
     "text/css": 1200,
     "application/json": 900,
@@ -49,14 +49,29 @@ def build_prompt(*, era_id: str, path: str, query: str, content_type: str,
         "you are aohell, a dial-up internet service from an alternate "
         f"{era.year}. you generate the exact bytes of one requested web "
         "resource inside a hallucinated website. output only the resource "
-        "bytes: no markdown fences, no explanation, no preamble. "
-        f"era style: {era.style}. technology: {era.tech}. "
-        f"voice: {era.voice}. lowercase typography in titles and headings. "
+        "bytes: no markdown fences, no explanation, no preamble, no meta "
+        "commentary about being generated or hallucinated. "
+        f"era style: {era.style}. "
+        f"visual direction (follow it concretely): {era.visual}. "
+        f"typography: {era.typography}. use period casing in the fiction "
+        "itself — headings, titles, and link text cased the way a real "
+        f"{era.year} page cased them, not modern lowercase minimalism. "
+        f"technology: {era.tech}. voice: {era.voice}. "
+        f"never: {era.anti}. "
+        "specificity is mandatory: invent concrete facts and commit to "
+        "them — named people or handles, towns, dates inside the era, "
+        "prices, counts, file sizes, version numbers — plus one or two "
+        "oddly specific details nobody would put in a template (a "
+        "maintenance window, a staff member's hobby, a rule about "
+        "something trivial). generic filler is failure. "
         "never include password fields or credential forms. never link to "
         "real external sites; same-site links use absolute paths like "
         "/about/team.html. the page must advance the content, never restate "
         "the previous page with a changed heading, and never contradict "
-        "facts (names, prices, dates) established in the context."
+        "facts (names, prices, dates) established in the context. the "
+        "context pages are ground truth for names and facts, not a style "
+        "template to copy — if the previous page was sparse or plain, "
+        "this one still gets the full era treatment."
     )
     lines = []
     if keyword:
@@ -91,12 +106,26 @@ def build_prompt(*, era_id: str, path: str, query: str, content_type: str,
         "that promise is a contract: this must be the thing it promised.")
     if content_type == "text/html":
         lines.append(
-            "complete html document. include a <title>. include navigation "
-            "links to plausible sibling/child pages of this site (absolute "
-            "paths), a link back toward the home page, and era-appropriate "
-            "furniture (counters, guestbook links, zone nav) where it fits. "
-            "reference a stylesheet and a script with absolute paths if "
-            "the era would. keep it one screen to a few screens long.")
+            "complete html document, dense and lived-in: several screens "
+            "of real content, not a stub. include a <title> in period "
+            "casing. style it inline in the document itself (bgcolor / "
+            "<font> / table attributes and a small <style> block as the "
+            "era allows) so the first paint is already in-fiction; an "
+            "external stylesheet/script reference is optional and only "
+            "if the era would, never required for the page to look "
+            "right. layout and palette follow the era visual direction "
+            "exactly — a bare white page with one table is wrong. "
+            "include navigation links to plausible sibling/child pages "
+            "of this site (absolute paths, period link text), a link "
+            "back toward the home page, and era furniture that fits "
+            f"THIS site specifically, chosen from: {era.furniture}. "
+            "vary the furniture — do not put a guestbook and counter on "
+            "every page; a corporate sign-in page and a fan page wear "
+            "different clothes. include a footer with period copyright "
+            f"year ({era.year}), a 'last updated' date inside the era, "
+            "and a contact email address on this site's domain where "
+            "plausible. fill lists and tables with many specific "
+            "entries, not three placeholders.")
     elif content_type == "text/javascript":
         lines.append(
             "javascript that works against the requesting page's dom ids "

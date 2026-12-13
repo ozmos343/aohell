@@ -129,6 +129,32 @@ class TestGeneration(unittest.TestCase):
         self.assertIn("1999", system)
         self.assertIn("never include password", system)
 
+    def test_prompt_v2_era_direction(self):
+        # oz dec 13: pages came out clean white modern minimal with a
+        # table; prompt v2 carries concrete visual/typographic era
+        # direction, specificity demand, anti-modern list, and drops
+        # the blanket lowercase-headings instruction.
+        for era_id in ("1997", "1999", "2003"):
+            system, user = generate.build_prompt(
+                era_id=era_id, path="/zones/music.html", query="",
+                content_type="text/html", anchor="music zone",
+                parent_cleaned="", parent_title="",
+                ancestors=[], seed_title="seed", seed_excerpt="",
+                seed_host="example.com", keyword=None, depth=1)
+            era = eras.get(era_id)
+            self.assertIn(era.visual, system)
+            self.assertIn(era.typography, system)
+            self.assertIn(era.anti, system)
+            self.assertIn(era.furniture, user)
+            self.assertIn("specificity is mandatory", system)
+            self.assertIn("oddly specific", system)
+            self.assertNotIn("lowercase typography in titles", system)
+            self.assertIn("period casing", system)
+            self.assertIn("inline in the document itself", user)
+            self.assertIn("bare white page", user)
+            self.assertIn("vary the furniture", user)
+        self.assertEqual(eras.ERA_SPEC_VERSION, 2)
+
     def test_validate_and_repair(self):
         class BrokenThenFixed(FakeModel):
             def __init__(self):
