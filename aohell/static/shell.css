@@ -1,0 +1,71 @@
+/* aohell shell chrome. era classes reskin the browser; the page inside
+   the iframe is the hallucination's problem. mobile first. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "ms sans serif", tahoma, verdana, sans-serif; }
+.sr { position: absolute; left: -9999px; }
+#shell { display: flex; flex-direction: column; height: 100dvh; }
+#chrome { padding: 6px; border-bottom: 2px ridge #fff; }
+#titlebar { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#logo { font-size: 28px; font-weight: bold; font-style: italic; letter-spacing: -1px; }
+#tagline { font-size: 12px; }
+#connstate { margin-left: auto; font-size: 12px; }
+#connectbar { display: flex; gap: 6px; margin: 6px 0; }
+#target { flex: 1; min-width: 0; padding: 10px; font-size: 16px;
+          border: 2px inset #fff; }
+button, select { padding: 8px 10px; font-size: 14px; cursor: pointer;
+                 border: 2px outset #fff; background: #c0c0c0; color: #000;
+                 min-height: 40px; }
+button:active { border-style: inset; }
+#toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#toolbar label { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+#addressbar { margin-top: 6px; padding: 6px 8px; border: 2px inset #fff;
+              background: #fff; color: #000; font-size: 13px;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#viewport { flex: 1; position: relative; min-height: 0; }
+#page { width: 100%; height: 100%; border: 0; background: #fff; }
+#welcome { padding: 24px 18px; max-width: 640px; margin: 0 auto; }
+#welcome h1 { font-style: italic; }
+#welcome .small { font-size: 13px; opacity: .85; }
+#statusbar { display: flex; gap: 12px; padding: 6px 8px; font-size: 12px;
+             border-top: 2px ridge #fff; }
+#status { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
+          text-overflow: ellipsis; }
+
+/* 1999: aohell proper — teal desktop, silver chrome, navy/yellow brand */
+body.era-1999 { background: #008080; color: #000; }
+body.era-1999 #chrome, body.era-1999 #statusbar { background: #c0c0c0; }
+body.era-1999 #logo { color: #000080; text-shadow: 2px 2px 0 #ffff00; }
+body.era-1999 #welcome { background: #ffffcc; border: 3px ridge #fff;
+                         margin-top: 24px; }
+
+/* 1997: starfield navy, yellow text, guestbook energy */
+body.era-1997 { background: #000033; color: #ffff00;
+  background-image: radial-gradient(#ffffff 1px, transparent 1px),
+                    radial-gradient(#aaaaff 1px, transparent 1px);
+  background-size: 60px 60px, 90px 90px; }
+body.era-1997 #chrome, body.era-1997 #statusbar { background: #000080;
+  color: #ffff00; border-color: #ffff00; }
+body.era-1997 #logo { color: #ff00ff; text-shadow: 2px 2px 0 #00ffff; }
+body.era-1997 button, body.era-1997 select { background: #000080;
+  color: #ffff00; border-color: #ffff00; }
+body.era-1997 #welcome { text-align: center; }
+
+/* 2003: broadband blue-grey, forum chrome */
+body.era-2003 { background: #5a6b84; color: #10243e;
+  font-family: verdana, tahoma, sans-serif; }
+body.era-2003 #chrome, body.era-2003 #statusbar { background: #d6dde8; }
+body.era-2003 #logo { color: #1b3a6b; font-style: normal;
+  text-shadow: none; letter-spacing: 0; }
+body.era-2003 button, body.era-2003 select { background: #e8edf5;
+  border: 1px solid #5a6b84; border-radius: 3px; }
+body.era-2003 #target, body.era-2003 #addressbar { border: 1px solid #5a6b84; }
+body.era-2003 #welcome { background: #f2f5fa; border: 1px solid #5a6b84;
+                         border-radius: 6px; margin-top: 24px; }
+
+@media (max-width: 560px) {
+  #logo { font-size: 22px; }
+  #tagline { display: none; }
+  #toolbar label { font-size: 11px; }
+  button, select { padding: 8px 6px; }
+}

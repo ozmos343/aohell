@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aohell — hallucination as a service</title>
+<meta name="description" content="aohell is a dial-up browser for a web that does not exist. give it a url, the first page is real, and every request after that is invented and canonized.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aohell.casuconsulto.click/">
+<meta property="og:site_name" content="aohell">
+<meta property="og:title" content="aohell — hallucination as a service">
+<meta property="og:description" content="a dial-up browser for a web that does not exist. the first page is real. everything after that is dreamed, then canon.">
+<meta property="og:image" content="https://aohell.casuconsulto.click/_aohell/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="aohell — welcome, you've got hallucination">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="aohell — hallucination as a service">
+<meta name="twitter:description" content="a dial-up browser for a web that does not exist.">
+<meta name="twitter:image" content="https://aohell.casuconsulto.click/_aohell/og-image.png">
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="stylesheet" href="/_aohell/shell.css">
+</head>
+<body class="era-1999">
+<div id="shell">
+  <header id="chrome">
+    <div id="titlebar">
+      <span id="logo">aohell</span>
+      <span id="tagline">hallucination as a service</span>
+      <span id="connstate">not connected</span>
+    </div>
+    <form id="connectbar">
+      <label class="sr" for="target">url or keyword</label>
+      <input id="target" name="target" type="text" inputmode="url"
+             placeholder="enter a url or a keyword, e.g. example.com or zones"
+             autocomplete="url" autocapitalize="none" spellcheck="false">
+      <button id="connect" type="submit">connect</button>
+    </form>
+    <div id="toolbar">
+      <button id="back" type="button" title="back">&#8592;</button>
+      <button id="forward" type="button" title="forward">&#8594;</button>
+      <button id="stop" type="button" title="stop">&#9632;</button>
+      <button id="reload" type="button" title="reload">&#8635;</button>
+      <label>era
+        <select id="era" name="era">
+          <option value="1994" disabled>1994 — documents (locked)</option>
+          <option value="1997">1997 — guestbooks</option>
+          <option value="1999" selected>1999 — aohell</option>
+          <option value="2003">2003 — broadband</option>
+          <option value="2007" disabled>2007 — web 2.0 (locked)</option>
+          <option value="2013" disabled>2013 — flat (locked)</option>
+          <option value="2026" disabled>2026 — modern (locked)</option>
+          <option value="beyond" disabled>beyond — ??? (locked)</option>
+        </select>
+      </label>
+      <label>baud
+        <select id="baud" name="baud">
+          <option value="14400">14.4k</option>
+          <option value="28800">28.8k</option>
+          <option value="56000" selected>56k</option>
+          <option value="128000">isdn</option>
+          <option value="1500000">t1</option>
+        </select>
+      </label>
+      <button id="mute" type="button" title="modem sound on/off">sound: on</button>
+    </div>
+    <div id="addressbar"><span id="address">aohell://welcome</span></div>
+  </header>
+  <main id="viewport">
+    <div id="welcome">
+      <h1>welcome to aohell</h1>
+      <p>you've got hallucination.</p>
+      <p>enter a url or a keyword above and press connect. the first page
+      is real. every page, script, stylesheet, and api response after that
+      is invented by a machine that has only seen where you've been — and
+      once invented, it stays invented exactly that way, for everyone with
+      the link.</p>
+      <p class="small">older eras leak into newer ones. the future only
+      rarely splinters through. mind the modem noise; it means something
+      is being dreamed right now.</p>
+    </div>
+    <iframe id="page" title="aohell page" hidden
+            sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </main>
+  <footer id="statusbar">
+    <span id="status">ready. enter a url or keyword and press connect.</span>
+    <span id="bytes"></span>
+    <span id="timer"></span>
+  </footer>
+</div>
+<script src="/_aohell/shell.js"></script>
+</body>
+</html>
