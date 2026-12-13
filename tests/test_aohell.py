@@ -171,6 +171,33 @@ class TestGeneration(unittest.TestCase):
         self.assertEqual(json.loads(text), {"ok": True})
         self.assertEqual(repairs, 1)
 
+    def test_incomplete_reason_and_repair_close(self):
+        self.assertIsNone(generate.incomplete_reason(
+            "text/html", "<html><body>x</body></html>"))
+        self.assertIn("cut mid-page", generate.incomplete_reason(
+            "text/html", "<html><body><table><tr><td>half"))
+        self.assertIn("cut mid-rule", generate.incomplete_reason(
+            "text/css", "body{color:red} #footer{border-top"))
+        self.assertIsNone(generate.incomplete_reason(
+            "text/css", "body{color:red}\n"))
+        self.assertIn("cut mid-document", generate.incomplete_reason(
+            "application/xml", "<urlset><url><loc>/</loc>"))
+        self.assertIsNone(generate.incomplete_reason(
+            "text/plain", "no terminator needed"))
+        closed = generate.repair_close(
+            "text/html", "<html><body>half")
+        self.assertTrue(closed.rstrip().endswith("</html>"))
+        self.assertTrue(generate.repair_close(
+            "text/css", "a{b:c").rstrip().endswith("}"))
+
+    def test_buffered_still_invalid_never_canonizes(self):
+        class AlwaysBad(FakeModel):
+            def stream(self, system, user, max_tokens):
+                yield "{not json, cut"
+        with self.assertRaises(generate.GenerationError):
+            generate.generate_buffered(
+                AlwaysBad(), "s", "u", "application/json")
+
     def test_rewrite_links(self):
         out = rewrite_links(
             '<a href="/zones/">z</a><img src="https://cdn.example/i.png">'
@@ -315,6 +342,96 @@ class TestService(ServerCase):
         self.assertEqual(results, [200] * 6)
         count = self.app.store.fork_artifact_count(fork["fork"])
         self.assertEqual(count, 1)
+
+    def test_truncated_stream_retries_and_canonizes_complete(self):
+        # groq cut mid-page: leader sees the partial (repair-closed),
+        # canon holds only the complete retry, revisit is that canon
+        class TruncateOnce(FakeModel):
+            def __init__(self):
+                self.calls = 0
+
+            def stream(self, system, user, max_tokens):
+                self.calls += 1
+                if self.calls == 1:
+                    yield ("<html><head><title>half</title></head>"
+                           "<body><table><tr><td>cut off mid-row")
+                    return
+                yield from super().stream(system, user, max_tokens)
+        model = TruncateOnce()
+        self.app.model = model
+        try:
+            fork = self.connect_keyword("trunc-retry")
+            url = f"/f/{fork['fork']}/1999/deep/page.html"
+            s1, _, b1 = self.req(url)
+            self.assertEqual(s1, 200)
+            self.assertIn(b"cut off mid-row", b1)
+            self.assertTrue(b1.rstrip().endswith(b"</html>"))
+            self.assertEqual(model.calls, 2)
+            self.assertEqual(
+                self.app.store.fork_artifact_count(fork["fork"]), 1)
+            s2, h2, b2 = self.req(url)
+            self.assertEqual(s2, 200)
+            self.assertEqual(h2.get("X-Aohell-Canon"), "hit")
+            self.assertIn(b"dreamed by the fake model", b2)
+            self.assertNotIn(b"cut off mid-row", b2)
+            s3, _, b3 = self.req(url)
+            self.assertEqual(b2, b3)  # complete canon byte-identical
+        finally:
+            self.app.model = FakeModel()
+
+    def test_midstream_error_and_css_truncation_retry(self):
+        class CutOnce(FakeModel):
+            def __init__(self):
+                self.calls = 0
+
+            def stream(self, system, user, max_tokens):
+                self.calls += 1
+                if self.calls == 1:
+                    yield "body{background:#000080} #x{color:"
+                    raise generate.GenerationError(
+                        "model stream cut mid-generation: IncompleteRead")
+                yield from super().stream(system, user, max_tokens)
+        model = CutOnce()
+        self.app.model = model
+        try:
+            fork = self.connect_keyword("css-cut")
+            url = f"/f/{fork['fork']}/1999/style.css"
+            s1, _, b1 = self.req(url)
+            self.assertEqual(s1, 200)
+            self.assertTrue(b1.rstrip().endswith(b"}"))  # repair-close
+            s2, h2, b2 = self.req(url)
+            self.assertEqual(h2.get("X-Aohell-Canon"), "hit")
+            self.assertIn(b"font-family:serif", b2)  # complete retry
+            self.assertNotIn(b"#x{color:", b2)
+        finally:
+            self.app.model = FakeModel()
+
+    def test_always_truncated_canonizes_nothing(self):
+        class AlwaysCut(FakeModel):
+            def __init__(self):
+                self.calls = 0
+
+            def stream(self, system, user, max_tokens):
+                self.calls += 1
+                yield "<html><head><title>x</title></head><body>half"
+        model = AlwaysCut()
+        self.app.model = model
+        try:
+            fork = self.connect_keyword("always-cut")
+            url = f"/f/{fork['fork']}/1999/page.html"
+            s1, _, _ = self.req(url)
+            self.assertEqual(s1, 200)  # partial served, repair-closed
+            self.assertEqual(
+                self.app.store.fork_artifact_count(fork["fork"]), 0)
+            calls = model.calls
+            s2, h2, _ = self.req(url)  # next visit regenerates
+            self.assertEqual(s2, 200)
+            self.assertNotEqual(h2.get("X-Aohell-Canon"), "hit")
+            self.assertGreater(model.calls, calls)
+            self.assertEqual(
+                self.app.store.fork_artifact_count(fork["fork"]), 0)
+        finally:
+            self.app.model = FakeModel()
 
     def test_unknown_fork_404(self):
         status, _, _ = self.req("/f/nope123456/1999/")
