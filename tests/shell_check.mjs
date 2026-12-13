@@ -26,6 +26,59 @@ check("preview badge present hidden by default",
   !!window.document.querySelector("#envbadge") &&
   window.document.querySelector("#envbadge").hidden);
 window.document.cookie = "aohell-env-mode=preview; Path=/";
+
+// stub webaudio (jsdom has none): records contexts, gains, oscillators
+// so the modem-synth path can be asserted — created/resumed on gesture,
+// master gain level, tone/hiss levels, mute suppression. oz's ears on
+// the iphone are still the real proof.
+const audioContexts = [];
+class StubParam {
+  constructor(v = 0) { this.value = v; this.events = []; }
+  setValueAtTime(v) { this.value = v; this.events.push(["set", v]); }
+  linearRampToValueAtTime(v) { this.value = v; this.events.push(["lin", v]); }
+  exponentialRampToValueAtTime(v) { this.value = v; this.events.push(["exp", v]); }
+  cancelScheduledValues() {}
+}
+class StubNode {
+  constructor() { this.connections = []; }
+  connect(n) { this.connections.push(n); }
+}
+class StubAudioContext {
+  constructor() {
+    this.state = "suspended"; this.currentTime = 0;
+    this.sampleRate = 44100; this.destination = new StubNode();
+    this.gains = []; this.oscillators = []; this.resumeCalls = 0;
+    audioContexts.push(this);
+  }
+  resume() { this.resumeCalls++; this.state = "running"; return Promise.resolve(); }
+  createGain() {
+    const n = new StubNode(); n.gain = new StubParam(1);
+    this.gains.push(n); return n;
+  }
+  createOscillator() {
+    const n = new StubNode(); n.frequency = new StubParam(440);
+    n.type = "sine"; n.started = 0;
+    n.start = () => { n.started++; }; n.stop = () => {};
+    this.oscillators.push(n); return n;
+  }
+  createDynamicsCompressor() {
+    const n = new StubNode();
+    for (const k of ["threshold", "knee", "ratio", "attack", "release"])
+      n[k] = new StubParam(0);
+    return n;
+  }
+  createBiquadFilter() {
+    const n = new StubNode(); n.type = "";
+    n.frequency = new StubParam(0); n.Q = new StubParam(0); return n;
+  }
+  createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
+  createBufferSource() {
+    const n = new StubNode(); n.buffer = null; n.loop = false;
+    n.start = () => {}; return n;
+  }
+}
+window.AudioContext = StubAudioContext;
+window.fetch = () => new Promise(() => {});  // connect never resolves
 try {
   window.eval(js);
   check("shell.js executes under jsdom", true);
@@ -68,4 +121,46 @@ check("phone touch targets at least 44px tall",
   /#toolbar \.ctl select \{[^}]*min-height: 44px/.test(css));
 check("connstate shortens on narrow screens",
   js.includes('window.innerWidth <= 560') && js.includes('"k bps"'));
+
+// modem synth path (dec 13 iphone: sound on, no noises — gains were
+// 0.03-0.05, inaudible on a phone speaker; resume only handled
+// "suspended", not ios "interrupted").
+check("no audiocontext before first gesture", audioContexts.length === 0);
+window.dispatchEvent(new window.Event("pointerdown"));
+check("first gesture creates + resumes audiocontext",
+  audioContexts.length === 1 && audioContexts[0].resumeCalls >= 1 &&
+  audioContexts[0].state === "running");
+const actx = audioContexts[0];
+const master = actx.gains[0];
+check("master gain is phone-audible (0.9)", master.gain.value === 0.9);
+actx.state = "interrupted";
+const resumesBefore = actx.resumeCalls;
+window.dispatchEvent(new window.Event("click"));
+check("interrupted context resumes on next gesture",
+  actx.resumeCalls > resumesBefore && actx.state === "running");
+window.document.querySelector("#target").value = "example.com";
+window.document.querySelector("#connectbar")
+  .dispatchEvent(new window.Event("submit", { cancelable: true }));
+check("submit schedules handshake tones", actx.oscillators.length >= 8 &&
+  actx.oscillators.every((o) => o.started === 1));
+const toneLevels = actx.gains.slice(2)
+  .flatMap((g) => g.gain.events.filter((e) => e[0] === "set").map((e) => e[1]));
+check("tone gains clearly audible (max >= 0.16)",
+  Math.max(...toneLevels) >= 0.16);
+const hiss = actx.gains[1];
+check("handshake hiss ramps to 0.16, subtle vs tones",
+  hiss.gain.events.some((e) => e[0] === "lin" && e[1] === 0.16));
+window.document.querySelector("#mute").click();
+check("mute ramps master to 0 and persists",
+  master.gain.events.some((e) => e[0] === "lin" && e[1] === 0) &&
+  window.localStorage.getItem("aohell-muted") === "1" &&
+  window.document.querySelector("#mute").textContent === "sound: off");
+const oscBefore = actx.oscillators.length;
+window.document.querySelector("#connectbar")
+  .dispatchEvent(new window.Event("submit", { cancelable: true }));
+check("muted submit schedules no tones", actx.oscillators.length === oscBefore);
+window.document.querySelector("#mute").click();
+check("unmute ramps master back to 0.9",
+  master.gain.value === 0.9 &&
+  window.localStorage.getItem("aohell-muted") === "0");
 process.exit(failures ? 1 : 0);
