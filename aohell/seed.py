@@ -196,7 +196,7 @@ class _Cleaner(HTMLParser):
             self._emit(f"&#{name};")
 
 
-def clean_source(html: str, cap: int = 12000) -> str:
+def clean_source(html: str, cap: int = 6000) -> str:
     """cleaned-as-context form of a page. see _Cleaner."""
     parser = _Cleaner(cap)
     try:

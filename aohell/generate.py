@@ -21,7 +21,7 @@ from collections.abc import Iterator
 from . import eras
 
 MAX_TOKENS = {
-    "text/html": 2600,
+    "text/html": 1800,
     "text/javascript": 1600,
     "text/css": 1200,
     "application/json": 900,
@@ -74,7 +74,7 @@ def build_prompt(*, era_id: str, path: str, query: str, content_type: str,
             "previous/requesting page cleaned source (local ground truth "
             f"for names, tone, classes, link habits):\n{parent_cleaned}")
     if seed_excerpt and seed_excerpt != parent_cleaned:
-        lines.append(f"seed page excerpt (the anchor):\n{seed_excerpt[:3000]}")
+        lines.append(f"seed page excerpt (the anchor):\n{seed_excerpt[:1500]}")
     if submissions:
         lines.append("existing guestbook/submission entries, newest first:\n"
                      + "\n".join(submissions[:10]))
@@ -139,7 +139,7 @@ class GroqModel:
                          {"role": "user", "content": user}],
         }).encode()
         resp = None
-        for attempt in range(3):
+        for attempt in range(4):
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions", data=body,
                 headers={"Authorization": f"Bearer {self.api_key}",
@@ -149,8 +149,8 @@ class GroqModel:
                 resp = urllib.request.urlopen(req, timeout=90)
                 break
             except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 502, 503) and attempt < 2:
-                    _time.sleep(2 * (attempt + 1) ** 2)
+                if e.code in (429, 500, 502, 503) and attempt < 3:
+                    _time.sleep((3, 8, 20)[attempt])
                     continue
                 raise GenerationError(f"model http {e.code}")
             except Exception as e:

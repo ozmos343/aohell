@@ -68,6 +68,8 @@ class App:
         self.caps = Caps()
         self.inflight: dict[str, threading.Event] = {}
         self.inflight_lock = threading.Lock()
+        # asset stampede vs provider rate limits: two dreams at a time
+        self.gen_semaphore = threading.Semaphore(2)
         self.env_name = os.environ.get("AOHELL_ENV", "preview")
         self.generation_off = os.environ.get("AOHELL_GENERATION") == "off"
 
@@ -366,8 +368,9 @@ class Handler(BaseHTTPRequestHandler):
                               b"please try your request again later\n",
                               "text/plain; charset=utf-8")
         try:
-            return self._generate(fork_row, fork, era, path, q, key,
-                                  anchor, post_fields)
+            with self.app.gen_semaphore:
+                return self._generate(fork_row, fork, era, path, q, key,
+                                      anchor, post_fields)
         finally:
             with self.app.inflight_lock:
                 self.app.inflight.pop(key, None)
