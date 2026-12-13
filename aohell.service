@@ -1,0 +1,27 @@
+[Unit]
+Description=aohell production service (dial-up hallucinated web)
+After=network.target
+
+[Service]
+Type=simple
+User=tacitus
+WorkingDirectory=/srv/projects/aohell
+EnvironmentFile=/srv/projects/aohell/.env
+Environment=AOHELL_ENV=prod
+Environment=AOHELL_PORT=8078
+Environment=AOHELL_DB=/srv/projects/aohell/data/aohell.db
+Environment=AOHELL_TOKEN_FILE=/srv/projects/aohell/.deploy-token
+ExecStart=/usr/bin/python3 -m aohell.service
+Restart=on-failure
+RestartSec=3
+MemoryMax=160M
+MemoryHigh=128M
+TasksMax=64
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/projects/aohell/data
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -15,3 +15,12 @@ rarely splintering through. modem handshake included. slow is the texture.
 rng's older brother. inspired by Hypnospace Outlaw.
 
 status: spec v0, no implementation yet. see [SPEC.md](SPEC.md).
+
+## slice 0+1 (built)
+
+seed fetch with ssrf guard, catch-all llm generation (html/js/css/json/
+xml/txt/svg) streamed progressively and canonized per fork+era+path,
+1997/1999/2003 eras with asymmetric leaks, dial-up shell with synthesized
+modem sound, middleware prod/preview toggle on the canonical subdomain.
+see [docs/architecture.md](docs/architecture.md). tests:
+`python3 -m unittest discover -s tests` and `node tests/shell_check.mjs`.
