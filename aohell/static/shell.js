@@ -7,7 +7,8 @@
   var page = $("page"), status = $("status"), address = $("address");
   var state = {
     fork: null, era: "1999", history: [], hIndex: -1,
-    connectedAt: null, timer: null, muted: localStorage.getItem("aohell-muted") === "1",
+    connectedAt: null, timer: null, bps: null,
+    muted: localStorage.getItem("aohell-muted") === "1",
     audio: null, hiss: null, hissGain: null, loading: false
   };
   $("mute").textContent = state.muted ? "sound: off" : "sound: on";
@@ -21,6 +22,16 @@
   if (envMode === "preview") $("envbadge").hidden = false;
 
   function say(text) { status.textContent = text; }
+
+  // connstate shortens on phone width so logo + badge + bps fit one
+  // titlebar row without clipping ("53.9k bps", not the full sentence).
+  function renderConnstate() {
+    if (!state.bps) return;
+    $("connstate").textContent = window.innerWidth <= 560
+      ? (state.bps / 1000).toFixed(1) + "k bps"
+      : "connected at " + state.bps.toLocaleString("en-US") + " bps";
+  }
+  addEventListener("resize", renderConnstate);
 
   // -- modem synth -----------------------------------------------------
   function audio() {
@@ -113,6 +124,7 @@
     var target = $("target").value.trim();
     if (!target) return;
     audio(); handshake();
+    state.bps = null;
     say("dialing aohell... negotiating with the void...");
     $("connstate").textContent = "connecting...";
     fetch("/_aohell/connect", {
@@ -125,9 +137,8 @@
       }
       state.fork = data.fork;
       state.connectedAt = Date.now();
-      var bps = 44000 + Math.floor(Math.random() * 12000);
-      $("connstate").textContent = "connected at " +
-        bps.toLocaleString("en-US") + " bps";
+      state.bps = 44000 + Math.floor(Math.random() * 12000);
+      renderConnstate();
       say("welcome to aohell. you've got hallucination.");
       clearInterval(state.timer);
       state.timer = setInterval(function () {
