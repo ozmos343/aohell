@@ -1,0 +1,20 @@
+{
+ "google-signin": {
+  "target": "google.com",
+  "fork": "aibmzgmga3",
+  "url": "/f/aibmzgmga3/1999/accounts/signin.html",
+  "bytes": 1588
+ },
+ "example-zones-music": {
+  "target": "example.com",
+  "fork": "ok34riquto",
+  "url": "/f/ok34riquto/1999/zones/music.html",
+  "bytes": 227
+ },
+ "keyword-zones": {
+  "target": "zones",
+  "fork": "i0ypoo34h0",
+  "url": "/f/i0ypoo34h0/1999/",
+  "bytes": 1968
+ }
+}

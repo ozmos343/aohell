@@ -58,6 +58,39 @@ completes. js/json/svg generate-validate-repair first, then stream out:
 a syntax error is dead in a boring way. canon bytes equal served bytes
 (bridge injection is deterministic on serve).
 
+## prompt v2 + era spec version (dec 13, 2026)
+
+oz's critique: generated pages came out clean white modern minimal
+with a table, every page converging on guestbook+forum+zones, and the
+modem was a static hiss that "doesn't tell anything."
+
+prompt v2: era registry entries now carry concrete `visual`
+(palette/layout/density), `typography` (period fonts + casing),
+`furniture` (era-plausible, chosen per site — vary it, guestbook only
+where plausible), and `anti` (explicit anti-modern list) fields, fed
+verbatim into the prompt. specificity is mandatory (named people,
+era dates, prices, counts, one or two oddly specific details);
+period casing inside the fiction (the blanket lowercase-headings
+instruction is gone; shell/site copy stays lowercase); styling inline
+in the document so first paint is in-fiction; dense multi-screen
+pages (html token cap 1800 -> 2600, baud paces delivery).
+
+`ERA_SPEC_VERSION` bumped 1 -> 2. canon keying is unchanged
+(fork + era + normalized path/query); the version is stored per
+artifact as provenance. existing canon is untouched and revisits
+byte-identical — a fork can hold v1 and v2 pages side by side, which
+is fine: canon is history, not a stylesheet. a/b samples (old vs new
+prompt, same targets, preview forks) live in `samples/prompt-v2/`.
+
+modem: the hiss bed is gone. connect plays a recreated v.34/v.90
+handshake sequence (~7.9s): dial tone, dtmf 555-0147, ringback,
+2100hz answer tone with phase reversals, v.8 chirps, line probing
+steps, training warble, scrambled-data bursts with filter sweeps,
+settle, silence. status line narrates phases. during loads the
+bridge reports dom growth and the shell fires short data bursts when
+bytes move; long generations get an occasional retrain warble; idle
+is silence.
+
 ## model route
 
 groq streaming chat completions, `openai/gpt-oss-20b` by default
