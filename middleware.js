@@ -68,6 +68,7 @@ export default async function middleware(request) {
   });
   if (mode === "preview") {
     headers.set("x-middleware-request-x-canonical-preview", "1");
+    headers.set("x-middleware-override-headers", "x-canonical-preview");
   }
   if (setCookie) headers.append("set-cookie", setCookie);
   headers.append(

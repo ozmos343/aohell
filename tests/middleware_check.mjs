@@ -21,6 +21,9 @@ check("preview rewrites direct to preview origin",
     "https://aohell.preview.casuconsulto.click/_aohell/connect");
 check("preview sets x-canonical-preview request header",
   resp.headers.get("x-middleware-request-x-canonical-preview") === "1");
+check("preview lists override header for vercel",
+  resp.headers.get("x-middleware-override-headers") ===
+    "x-canonical-preview");
 check("preview x-served-from", resp.headers.get("x-served-from") === "preview");
 check("preview badge cookie",
   (resp.headers.get("set-cookie") || "").includes("aohell-env-mode=preview"));
