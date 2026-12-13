@@ -7,11 +7,19 @@ aohell.casuconsulto.click (vercel, middleware.js)
   middleware asks api.casuconsulto.click/budget/switch/aohell/mode
   prod mode    -> rewrite to aohell-prod.preview.casuconsulto.click
                   (cloudzy service :8078, /srv/projects/aohell)
-  preview mode -> detour via api.casuconsulto.click/ssr/aohell
-                  (badge + noindex strip + fail-open in the ssr layer)
-                  -> aohell.preview.casuconsulto.click
+  preview mode -> rewrite directly to aohell.preview.casuconsulto.click
                   (cloudzy service :8079, /srv/projects/aohell-preview)
 ```
+
+preview rewrites direct to the origin, not via the ssr router: the
+router detour is GET/HEAD-only, buffers the whole body, and times out
+at 4s, which killed POST `/_aohell/connect` (the shell's "no carrier")
+and streamed generation. direct rewrite preserves method, body, and
+streaming. the preview badge is the shell's own, shown when the
+middleware-set `aohell-env-mode=preview` cookie is present; canonical
+preview traffic carries `x-canonical-preview` so the preview service
+skips its `X-Robots-Tag: noindex` (direct preview-host visits keep
+noindex).
 
 the middleware pattern is the standing shape for new projects (oz,
 2026-12-13): one switch, one flip command

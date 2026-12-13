@@ -21,6 +21,10 @@ check("locked eras disabled", window.document.querySelector('option[value="2026"
 check("1999 home selected", window.document.querySelector("#era").value === "1999");
 check("viewport meta for phone width", !!window.document.querySelector('meta[name="viewport"]'));
 check("connect input present", !!window.document.querySelector("#target"));
+check("preview badge present hidden by default",
+  !!window.document.querySelector("#envbadge") &&
+  window.document.querySelector("#envbadge").hidden);
+window.document.cookie = "aohell-env-mode=preview; Path=/";
 try {
   window.eval(js);
   check("shell.js executes under jsdom", true);
@@ -28,4 +32,7 @@ try {
   check("shell.js executes under jsdom: " + e.message, false);
 }
 check("mute persisted label", window.document.querySelector("#mute").textContent.includes("sound:"));
+check("preview badge shown when aohell-env-mode=preview",
+  !window.document.querySelector("#envbadge").hidden &&
+  window.document.querySelector("#envbadge").textContent === "preview");
 process.exit(failures ? 1 : 0);

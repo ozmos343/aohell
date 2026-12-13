@@ -202,6 +202,20 @@ class TestService(ServerCase):
         self.assertNotIn('autocomplete="off"', html)
         self.assertIn("<title>aohell", html)
 
+    def test_noindex_direct_preview_but_not_canonical_preview(self):
+        fork = self.connect_keyword("noindex-check")
+        url = fork["url"]
+        _, h_direct, _ = self.req(url)
+        self.assertEqual(h_direct.get("X-Robots-Tag"), "noindex")
+        _, h_canon, _ = self.req(url, headers={"x-canonical-preview": "1"})
+        self.assertNotIn("X-Robots-Tag", h_canon)
+
+    def test_shell_has_preview_badge(self):
+        _, _, body = self.req("/")
+        self.assertIn('id="envbadge"', body.decode())
+        _, _, js = self.req("/_aohell/shell.js")
+        self.assertIn("aohell-env-mode", js.decode())
+
     def test_keyword_fork_and_canon_revisit_identical(self):
         fork = self.connect_keyword()
         url = fork["url"]
